@@ -26,6 +26,8 @@
     <section id="view-today" class="view active">
       <div id="vegCard" class="card veg" hidden></div>
       <div id="nowCard" class="card now"></div>
+      <div id="kidEntry" class="card" hidden></div>
+      <div id="backCard" class="card back" hidden></div>
       <div id="reviewCard" class="card rvcard" hidden></div>
       <div id="eventsCard" class="card evcard" hidden></div>
       <div class="row2">
@@ -37,7 +39,9 @@
     </section>
 
     <section id="view-week" class="view">
-      <p class="hint">Bấm vào một việc để sửa. Kéo ngang để xem đủ 7 ngày.</p>
+      <div id="weekSeg"></div>
+      <p class="hint" id="weekHint">Bấm vào một việc để sửa. Kéo ngang để xem đủ 7 ngày.</p>
+      <div id="kitchenView" hidden></div>
       <div id="weekGrid" class="week"></div>
     </section>
 
@@ -83,6 +87,7 @@
       <label>Ghi chú<textarea name="note" rows="3"></textarea></label>
       <label class="check"><input type="checkbox" name="remind"> Nhắc trước khi bắt đầu</label>
       <label class="check"><input type="checkbox" name="track"> Tính vào điểm tổng kết</label>
+      <label>Biểu tượng ở chế độ bé (tuỳ chọn, 1 emoji)<input name="icon" maxlength="4" placeholder="🪥"></label>
       <div class="actions">
         <button type="button" id="delBtn" class="danger">Xoá</button>
         <button type="button" id="dupBtn">Nhân bản</button>
@@ -138,6 +143,8 @@
     <button id="sosClose" class="primary">Mình đã bình tĩnh</button>
   </dialog>
 
+  <div id="kidView" class="kid" hidden></div>
+
   <div id="toast" class="toast"></div>
 
   <script src="data.js"></script>
@@ -145,6 +152,9 @@
   <script src="tips.js"></script>
   <script src="events.js"></script>
   <script src="review.js"></script>
+  <script src="extras.js"></script>
+  <script src="kid.js"></script>
+  <script src="kitchen.js"></script>
   <script src="sync.js"></script>
   <script src="app.js"></script>
 </body>

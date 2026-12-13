@@ -1,6 +1,6 @@
 // Service worker: cho app chạy offline + hiển thị thông báo.
-const CACHE = 'lichgiadinh-v7';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'data.js', 'lunar.js', 'events.js', 'sync.js', 'review.js', 'tips.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'lichgiadinh-v9';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'data.js', 'lunar.js', 'events.js', 'sync.js', 'review.js', 'extras.js', 'kid.js', 'kitchen.js', 'tips.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

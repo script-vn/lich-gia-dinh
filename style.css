@@ -251,3 +251,87 @@ fieldset.days:disabled { opacity: .4; }
 .ym span { font-size: 10px; color: var(--muted); margin-top: 2px; }
 .rvcard { border-left: 5px solid #eab308; }
 @media (max-width: 420px) { .cbar { grid-template-columns: 112px 1fr 38px; font-size: 12px; } }
+
+/* ===== Chế độ bé ===== */
+.kid { position: fixed; inset: 0; z-index: 100; overflow-y: auto; padding: calc(12px + env(safe-area-inset-top)) 14px 30px;
+  background: linear-gradient(160deg, #fef3c7, #fce7f3 50%, #dbeafe); color: #1f2937; }
+.kid[hidden] { display: none; }
+body.kid-on { overflow: hidden; }
+.kid-top { display: flex; align-items: center; gap: 12px; }
+.kid-stars { font-size: 34px; background: #fff; border-radius: 20px; padding: 6px 18px; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+.kid-day { flex: 1; font-size: 20px; font-weight: 800; }
+.kid-day small { font-weight: 600; color: #6b7280; font-size: 14px; }
+.kid-exit { font-size: 22px; background: rgba(255,255,255,.6); border: 0; border-radius: 50%; width: 48px; height: 48px; padding: 0; }
+.kid-goal { background: #fff; border-radius: 16px; padding: 10px 14px; margin: 12px 0; font-size: 17px; }
+.kid-goal .meter { height: 14px; background: #fde68a; }
+.kid-goal .meter i { background: linear-gradient(90deg, #f59e0b, #ec4899); }
+.kid-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin-top: 12px; }
+.kid-card, .kid-reward { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  background: #fff; border: 4px solid #fff; border-radius: 24px; padding: 16px 8px 12px; box-shadow: 0 6px 16px rgba(0,0,0,.08);
+  transition: transform .15s; color: #1f2937; }
+.kid-card:active, .kid-reward:active { transform: scale(.95); }
+.kid-icon { font-size: 64px; line-height: 1; }
+.kid-label { font-size: 16px; font-weight: 700; text-align: center; line-height: 1.25; }
+.kid-time { font-size: 13px; color: #6b7280; }
+.kid-card.now { border-color: #f59e0b; animation: kidpulse 1.6s infinite; }
+.kid-card.done { background: #dcfce7; border-color: #22c55e; }
+.kid-card.done .kid-icon { opacity: .55; }
+.kid-check { position: absolute; top: 6px; right: 10px; font-size: 34px; }
+@keyframes kidpulse { 50% { box-shadow: 0 0 0 8px rgba(245,158,11,.25); } }
+.kid-h { font-size: 22px; margin: 22px 0 6px; }
+.kid-shop { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+.kid-reward { opacity: .55; }
+.kid-reward.can { opacity: 1; border-color: #f59e0b; }
+.kid-cost { font-weight: 800; color: #b45309; }
+.kid-empty { font-size: 22px; text-align: center; grid-column: 1 / -1; }
+.kid-burst { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; opacity: 0; }
+.kid-burst div { font-size: 160px; }
+.kid-burst p { font-size: 32px; font-weight: 900; color: #db2777; background: #fff; padding: 6px 18px; border-radius: 16px; }
+.kid-burst.go { animation: burst 1.3s ease-out; }
+@keyframes burst { 0% { opacity: 0; transform: scale(.3); } 25% { opacity: 1; transform: scale(1.1); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.2) translateY(-40px); } }
+.kid-open { width: 100%; font-size: 17px; padding: 12px; }
+
+/* ===== Thực đơn & đi chợ ===== */
+.kbtns { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.menu-day.vegday { border-left: 5px solid #65a30d; }
+.menu-day.today { outline: 2px solid var(--brand); }
+.menu-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.menu-head small { color: var(--muted); }
+.meal { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 8px; margin: 4px 0; color: var(--text); font-size: 14px; }
+.meal input { margin: 0; }
+.dish-row { display: grid; grid-template-columns: 1fr 104px 1.4fr auto auto; gap: 6px; align-items: center; margin: 4px 0; }
+.dish-row input { padding: 6px 8px; font-size: 14px; }
+.dish-row .check { margin: 0; font-size: 13px; }
+.dish-row button { padding: 4px 8px; }
+.shop-row { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--line); color: var(--text); font-size: 15px; margin: 0; }
+.shop-row input { width: 22px; height: 22px; flex: none; }
+.shop-row small { display: block; color: var(--muted); font-size: 12px; }
+.shop-row.got span { text-decoration: line-through; opacity: .5; }
+button.mini { padding: 2px 8px; font-size: 12px; float: right; margin-top: -32px; }
+.add-row { display: flex; gap: 6px; margin: 10px 0; }
+.add-row input { flex: 1; min-width: 0; }
+
+/* ===== Lưng · Quỹ · Album ===== */
+.back { border-left: 5px solid #0ea5e9; }
+.mini-btn { padding: 4px 10px; font-size: 13px; }
+.pain-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.pain-face { font-size: 30px; }
+.pain-row input[type=range] { flex: 1; padding: 0; accent-color: #0ea5e9; }
+.pain-row input.unset { opacity: .4; }
+.pain-num { min-width: 46px; text-align: right; }
+.pain-bars { display: flex; align-items: flex-end; gap: 3px; height: 50px; margin-top: 10px; }
+.pain-bars i { flex: 1; background: #7dd3fc; border-radius: 3px 3px 0 0; }
+.pain-bars i.mid { background: #fbbf24; }
+.pain-bars i.hi { background: #f87171; }
+.pain-bars i.none { background: var(--line); }
+.back-report { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 14px; }
+.back-report p { margin: 6px 0; }
+.fund { border-left: 5px solid #ec4899; }
+.fund-meter { height: 14px; }
+.fund-meter i { background: linear-gradient(90deg, #f472b6, #f59e0b); }
+.fund-log { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.album-link { display: inline-block; font-size: 17px; font-weight: 700; margin-bottom: 6px; color: var(--brand); }
+.album-months { display: flex; flex-wrap: wrap; gap: 6px; }
+.album-months a { background: var(--bg); padding: 4px 10px; border-radius: 8px; color: var(--brand); }
+.dish-row select { padding: 6px 4px; font-size: 13px; }
+@media (max-width: 480px) { .dish-row { grid-template-columns: 1fr 1fr; } .dish-row [data-f=ing] { grid-column: 1 / -1; } }

@@ -189,9 +189,10 @@ function renderReview() {
     <div class="big">${fam.pct ?? '–'}${fam.pct !== null ? '%' : ''} <small>${rt.stars} ${rt.label}</small></div>
     ${fam.pct === null ? '<p class="hint">Chưa có ai đánh dấu ✓ trong kỳ này. Mỗi ngày bấm vòng tròn bên trái các việc đã làm để app tính điểm.</p>' : ''}
     ${rewardBox(per, 'family', fam.pct, ended)}
-  </div>`;
+  </div>` + fundCard();
   if (rvType === 'year') html += yearExtras(per);
   for (const [pid, s] of Object.entries(fam.per)) html += personCard(per, pid, s, ended);
+  if (rvType !== 'week') html += albumCard(per);
   html += notesCard(per) + rewardsEditor();
   $('#reviewView').innerHTML = html;
 }

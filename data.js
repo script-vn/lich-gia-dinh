@@ -112,3 +112,12 @@ function seedEvents() {
     // Mốc tương lai
   ];
 }
+
+// Bổ sung các phần dữ liệu còn thiếu (dữ liệu cũ hoặc mới tải về)
+function ensureDefaults(s) {
+  s.done ??= {}; s.water ??= {}; s.calm ??= {};
+  s.events ??= seedEvents(); s.rewards ??= defaultRewards(); s.reviews ??= {};
+  s.kid ??= defaultKid(); s.dishes ??= defaultDishes(); s.meals ??= {}; s.shop ??= {};
+  s.back ??= {}; s.fund ??= defaultFund(); s.albums ??= {};
+  return s;
+}

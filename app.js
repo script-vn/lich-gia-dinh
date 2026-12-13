@@ -15,9 +15,9 @@ let editing = null; // item id or null for new
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && s.profiles) { s.calm ??= {}; s.settings.calmFor ??= ['bo']; s.events ??= seedEvents(); s.rewards ??= defaultRewards(); s.reviews ??= {}; return s; }
+    if (s && s.profiles) { s.calm ??= {}; s.settings.calmFor ??= ['bo']; return ensureDefaults(s); }
   } catch (e) { /* fallthrough */ }
-  return seedData();
+  return ensureDefaults(seedData());
 }
 function save() { localStorage.setItem(KEY, JSON.stringify(state)); Sync.onLocalChange(); }
 // Máy này nhắc việc cho hồ sơ nào: lưu riêng từng máy, không đồng bộ
@@ -94,6 +94,8 @@ function renderToday() {
   renderEventsCard();
   renderVegCard();
   renderReviewCard();
+  renderKidEntry();
+  renderBackCard();
 
   // Progress
   const checkable = items.filter(i => i.track !== false);
@@ -186,7 +188,7 @@ function renderSettings() {
   const p = prof();
   const s = state.settings;
   const perm = 'Notification' in window ? Notification.permission : 'unsupported';
-  $('#settings').innerHTML = Sync.settingsHtml() + vegSettingsHtml() + `
+  $('#settings').innerHTML = Sync.settingsHtml() + vegSettingsHtml() + kidSettingsHtml() + `
   <div class="card">
     <h3>🔔 Nhắc việc</h3>
     <p>Trạng thái thông báo: <b>${{ granted: 'Đã bật', denied: 'Bị chặn (mở lại trong cài đặt trình duyệt)', default: 'Chưa bật', unsupported: 'Trình duyệt không hỗ trợ' }[perm]}</b></p>
@@ -236,7 +238,7 @@ function renderAll() {
   renderHeader();
   const v = $('.view.active').id;
   if (v === 'view-today') renderToday();
-  if (v === 'view-week') renderWeek();
+  if (v === 'view-week') renderWeekTab();
   if (v === 'view-events') renderEventsView();
   if (v === 'view-review') renderReview();
   if (v === 'view-settings') { renderSettings(); Sync.paint(); }
@@ -260,7 +262,7 @@ function openEditor(id) {
   }
   $('#editTitle').textContent = id ? `Sửa việc · ${prof().name}` : `Thêm việc · ${prof().name}`;
   f.title.value = it.title; f.start.value = it.start; f.end.value = it.end;
-  f.cat.value = it.cat; f.note.value = it.note || ''; f.remind.checked = !!it.remind; f.track.checked = it.track !== false;
+  f.cat.value = it.cat; f.note.value = it.note || ''; f.remind.checked = !!it.remind; f.track.checked = it.track !== false; f.icon.value = it.icon || '';
   [...$('#daysBox').querySelectorAll('input')].forEach(c => c.checked = it.days.includes(+c.value));
   const vd = `${pad(viewDate.getDate())}/${pad(viewDate.getMonth() + 1)}`;
   f.once.checked = !!it.date;
@@ -276,11 +278,12 @@ function readEditor() {
   const old = editing ? prof().items.find(i => i.id === editing) : null;
   const v = {
     title: f.title.value.trim(), start: f.start.value, end: f.end.value, cat: f.cat.value,
-    note: f.note.value.trim(), remind: f.remind.checked, track: f.track.checked,
+    note: f.note.value.trim(), remind: f.remind.checked, track: f.track.checked, icon: f.icon.value.trim(),
     days: [...$('#daysBox').querySelectorAll('input:checked')].map(c => +c.value),
     date: f.once.checked ? (old?.date || dkey(viewDate)) : undefined,
   };
   if (!v.date) delete v.date;
+  if (!v.icon) delete v.icon;
   return v;
 }
 
@@ -492,7 +495,7 @@ $('#editForm').addEventListener('submit', e => {
   const v = readEditor();
   if (!v.date && !v.days.length) { e.preventDefault(); return toast('Chọn ít nhất 1 ngày'); }
   if (toMin(v.end) < toMin(v.start)) { e.preventDefault(); return toast('Giờ kết thúc phải sau giờ bắt đầu'); }
-  if (editing) { const it = prof().items.find(i => i.id === editing); delete it.date; Object.assign(it, v); }
+  if (editing) { const it = prof().items.find(i => i.id === editing); delete it.date; delete it.icon; Object.assign(it, v); }
   else prof().items.push({ id: uid(), ...v });
   save(); renderAll();
 });
@@ -502,6 +505,7 @@ buildEditorStatic();
 buildEvEditorStatic();
 renderTips();
 renderAll();
+initKid();
 Sync.readSetupLink();
 Sync.paint();
 Sync.syncNow();

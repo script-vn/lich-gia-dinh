@@ -48,6 +48,10 @@ npx serve .
 | `sync.js` | Đồng bộ với repo riêng tư (gộp 3 chiều khi cùng sửa) |
 | `events.js` | Tab Kỷ niệm: sinh nhật, ngày cưới, giỗ, lễ Tết, hành trình gia đình |
 | `lunar.js` | Chuyển đổi âm lịch ↔ dương lịch (múi giờ Việt Nam) |
+| `review.js` | Tab Tổng kết tuần/tháng/năm, phần thưởng |
+| `kid.js` | Chế độ hình ảnh cho bé: thẻ hình, sao, đổi quà |
+| `kitchen.js` | Thực đơn tuần, món ăn của nhà mình, danh sách đi chợ |
+| `extras.js` | Nhật ký đau lưng, quỹ du lịch, album kỷ niệm |
 | `tips.js` | Tab Mẹo |
 | `style.css` | Giao diện sáng/tối |
 | `sw.js`, `manifest.webmanifest` | Chạy offline, cài như app |

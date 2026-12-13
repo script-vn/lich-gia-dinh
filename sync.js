@@ -79,9 +79,13 @@ const Sync = (() => {
   const getBase = () => JSON.parse(localStorage.getItem(BASE_KEY) || 'null');
   function apply(data) {
     state = data;
-    state.calm ??= {}; state.events ??= []; state.rewards ??= defaultRewards(); state.reviews ??= {}; state.done ??= {}; state.water ??= {};
+    ensureDefaults(state);
     localStorage.setItem('dailytask.v1', JSON.stringify(state));
-    renderAll();
+    // Đang gõ dở thì đợi gõ xong mới vẽ lại, tránh mất chữ
+    const a = document.activeElement;
+    const redraw = () => { renderAll(); if (!document.getElementById('kidView').hidden) renderKid(); };
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) a.addEventListener('blur', redraw, { once: true });
+    else redraw();
   }
 
   // Kéo về + (nếu máy này có sửa) gộp và đẩy lên
