@@ -26,6 +26,7 @@
     <section id="view-today" class="view active">
       <div id="vegCard" class="card veg" hidden></div>
       <div id="nowCard" class="card now"></div>
+      <div id="reviewCard" class="card rvcard" hidden></div>
       <div id="eventsCard" class="card evcard" hidden></div>
       <div class="row2">
         <div id="progressCard" class="card"></div>
@@ -44,6 +45,10 @@
       <div id="eventsView"></div>
     </section>
 
+    <section id="view-review" class="view">
+      <div id="reviewView"></div>
+    </section>
+
     <section id="view-tips" class="view">
       <div id="tips"></div>
     </section>
@@ -59,6 +64,7 @@
     <button data-view="today" class="active"><span>📅</span>Hôm nay</button>
     <button data-view="week"><span>🗓️</span>Cả tuần</button>
     <button data-view="events"><span>🎉</span>Kỷ niệm</button>
+    <button data-view="review"><span>🏆</span>Tổng kết</button>
     <button data-view="tips"><span>💡</span>Mẹo</button>
     <button data-view="settings"><span>⚙️</span>Cài đặt</button>
   </nav>
@@ -76,6 +82,7 @@
       <label>Nhóm<select name="cat" id="catSelect"></select></label>
       <label>Ghi chú<textarea name="note" rows="3"></textarea></label>
       <label class="check"><input type="checkbox" name="remind"> Nhắc trước khi bắt đầu</label>
+      <label class="check"><input type="checkbox" name="track"> Tính vào điểm tổng kết</label>
       <div class="actions">
         <button type="button" id="delBtn" class="danger">Xoá</button>
         <button type="button" id="dupBtn">Nhân bản</button>
@@ -137,6 +144,7 @@
   <script src="lunar.js"></script>
   <script src="tips.js"></script>
   <script src="events.js"></script>
+  <script src="review.js"></script>
   <script src="sync.js"></script>
   <script src="app.js"></script>
 </body>

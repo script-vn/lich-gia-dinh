@@ -15,7 +15,7 @@ let editing = null; // item id or null for new
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && s.profiles) { s.calm ??= {}; s.settings.calmFor ??= ['bo']; s.events ??= seedEvents(); return s; }
+    if (s && s.profiles) { s.calm ??= {}; s.settings.calmFor ??= ['bo']; s.events ??= seedEvents(); s.rewards ??= defaultRewards(); s.reviews ??= {}; return s; }
   } catch (e) { /* fallthrough */ }
   return seedData();
 }
@@ -93,9 +93,10 @@ function renderToday() {
   }
   renderEventsCard();
   renderVegCard();
+  renderReviewCard();
 
   // Progress
-  const checkable = items.filter(i => i.cat !== 'nghi' || true);
+  const checkable = items.filter(i => i.track !== false);
   const doneCount = checkable.filter(i => done.includes(i.id)).length;
   const pct = checkable.length ? Math.round(doneCount / checkable.length * 100) : 0;
   const hist = [];
@@ -103,7 +104,8 @@ function renderToday() {
     const d = new Date(viewDate); d.setDate(d.getDate() - k);
     const its = itemsFor(current, d);
     const dl = state.done[dkey(d)]?.[current] || [];
-    const p = its.length ? its.filter(i => dl.includes(i.id)).length / its.length : 0;
+    const tr = its.filter(i => i.track !== false);
+    const p = tr.length ? tr.filter(i => dl.includes(i.id)).length / tr.length : 0;
     hist.push(`<i title="${DAY_LABELS[d.getDay()]}: ${Math.round(p * 100)}%" style="height:${Math.max(4, p * 100)}%"></i>`);
   }
   $('#progressCard').innerHTML = `<div class="label">Hoàn thành</div>
@@ -236,6 +238,7 @@ function renderAll() {
   if (v === 'view-today') renderToday();
   if (v === 'view-week') renderWeek();
   if (v === 'view-events') renderEventsView();
+  if (v === 'view-review') renderReview();
   if (v === 'view-settings') { renderSettings(); Sync.paint(); }
 }
 
@@ -257,7 +260,7 @@ function openEditor(id) {
   }
   $('#editTitle').textContent = id ? `Sửa việc · ${prof().name}` : `Thêm việc · ${prof().name}`;
   f.title.value = it.title; f.start.value = it.start; f.end.value = it.end;
-  f.cat.value = it.cat; f.note.value = it.note || ''; f.remind.checked = !!it.remind;
+  f.cat.value = it.cat; f.note.value = it.note || ''; f.remind.checked = !!it.remind; f.track.checked = it.track !== false;
   [...$('#daysBox').querySelectorAll('input')].forEach(c => c.checked = it.days.includes(+c.value));
   const vd = `${pad(viewDate.getDate())}/${pad(viewDate.getMonth() + 1)}`;
   f.once.checked = !!it.date;
@@ -273,7 +276,7 @@ function readEditor() {
   const old = editing ? prof().items.find(i => i.id === editing) : null;
   const v = {
     title: f.title.value.trim(), start: f.start.value, end: f.end.value, cat: f.cat.value,
-    note: f.note.value.trim(), remind: f.remind.checked,
+    note: f.note.value.trim(), remind: f.remind.checked, track: f.track.checked,
     days: [...$('#daysBox').querySelectorAll('input:checked')].map(c => +c.value),
     date: f.once.checked ? (old?.date || dkey(viewDate)) : undefined,
   };

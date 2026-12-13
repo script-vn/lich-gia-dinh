@@ -59,6 +59,8 @@ function seedData() {
     water: {},  // { 'YYYY-MM-DD': { bo: ml } }
     calm: {},   // { 'YYYY-MM-DD': { bo: 1 | 0 } } – ngày giữ được bình tĩnh
     events: seedEvents(),
+    rewards: defaultRewards(),
+    reviews: {},  // { W2026-12-07 / M2026-12 / Y2026: { notes, claimed } }
     settings: { leadMin: 5, remindFor: ['bo'], waterStep: 250, calmFor: ['bo'], veg: { on: false, days: [1, 8, 14, 15, 23, 30], eve: '20:00', morn: '05:30' } },
   };
 }

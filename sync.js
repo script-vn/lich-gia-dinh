@@ -79,7 +79,7 @@ const Sync = (() => {
   const getBase = () => JSON.parse(localStorage.getItem(BASE_KEY) || 'null');
   function apply(data) {
     state = data;
-    state.calm ??= {}; state.events ??= []; state.done ??= {}; state.water ??= {};
+    state.calm ??= {}; state.events ??= []; state.rewards ??= defaultRewards(); state.reviews ??= {}; state.done ??= {}; state.water ??= {};
     localStorage.setItem('dailytask.v1', JSON.stringify(state));
     renderAll();
   }
