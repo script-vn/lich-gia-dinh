@@ -222,3 +222,5 @@ h4.month { margin: 16px 4px 6px; color: var(--brand); font-size: 14px; text-tran
 .jr.now-mark .jr-body { background: var(--brand-soft); border-left-color: var(--brand); }
 .tabs button { font-size: 11px; }
 .syncdot { align-self: center; font-size: 15px; min-width: 22px; text-align: center; }
+.once { color: #b45309; font-weight: 600; }
+fieldset.days:disabled { opacity: .4; }

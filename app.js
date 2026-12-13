@@ -37,7 +37,7 @@ const prof = () => state.profiles[current];
 function itemsFor(pid, date) {
   const day = date.getDay();
   return state.profiles[pid].items
-    .filter(i => i.days.includes(day))
+    .filter(i => i.date ? i.date === dkey(date) : i.days.includes(day) && !(i.skip || []).includes(dkey(date)))
     .sort((a, b) => toMin(a.start) - toMin(b.start) || toMin(a.end) - toMin(b.end));
 }
 function doneList(pid, date) {
@@ -155,7 +155,7 @@ function renderToday() {
     return `<div class="item ${isDone ? 'done' : ''} ${state_}" style="--c:${c.color}">
       <button class="chk" data-check="${i.id}" aria-label="Đánh dấu xong">${isDone ? '✓' : ''}</button>
       <div class="body" data-edit="${i.id}">
-        <div class="time">${i.start} – ${i.end} <span class="cat">${c.icon} ${c.label}</span>${i.remind ? ' 🔔' : ''}</div>
+        <div class="time">${i.start} – ${i.end} <span class="cat">${c.icon} ${c.label}</span>${i.remind ? ' 🔔' : ''}${i.date ? ' <span class="once">📌 chỉ hôm nay</span>' : ''}</div>
         <div class="title">${esc(i.title)}</div>
         ${i.note ? `<div class="note">${esc(i.note)}</div>` : ''}
       </div></div>`;
@@ -171,7 +171,7 @@ function renderToday() {
 function renderWeek() {
   const items = prof().items;
   $('#weekGrid').innerHTML = WEEK_ORDER.map(day => {
-    const list = items.filter(i => i.days.includes(day)).sort((a, b) => toMin(a.start) - toMin(b.start));
+    const list = items.filter(i => !i.date && i.days.includes(day)).sort((a, b) => toMin(a.start) - toMin(b.start));
     const isTd = day === new Date().getDay();
     return `<div class="col ${isTd ? 'today' : ''}"><h4>${DAY_FULL[day]}</h4>${list.map(i =>
       `<div class="wi" data-edit="${i.id}" style="--c:${CATS[i.cat]?.color || '#999'}"><b>${i.start}</b> ${esc(i.title)}</div>`).join('')}</div>`;
@@ -258,16 +258,26 @@ function openEditor(id) {
   f.title.value = it.title; f.start.value = it.start; f.end.value = it.end;
   f.cat.value = it.cat; f.note.value = it.note || ''; f.remind.checked = !!it.remind;
   [...$('#daysBox').querySelectorAll('input')].forEach(c => c.checked = it.days.includes(+c.value));
+  const vd = `${pad(viewDate.getDate())}/${pad(viewDate.getMonth() + 1)}`;
+  f.once.checked = !!it.date;
+  $('#onceLabel').textContent = `Chỉ cho ngày ${it.date ? it.date.split('-').reverse().slice(0, 2).join('/') : vd} (không lặp lại)`;
+  $('#daysBox').disabled = !!it.date;
   $('#delBtn').hidden = $('#dupBtn').hidden = !id;
+  $('#skipBtn').hidden = !id || !!it.date;
+  $('#skipBtn').textContent = `Bỏ qua riêng ngày ${vd}`;
   $('#editor').showModal();
 }
 function readEditor() {
   const f = $('#editForm');
-  return {
+  const old = editing ? prof().items.find(i => i.id === editing) : null;
+  const v = {
     title: f.title.value.trim(), start: f.start.value, end: f.end.value, cat: f.cat.value,
     note: f.note.value.trim(), remind: f.remind.checked,
     days: [...$('#daysBox').querySelectorAll('input:checked')].map(c => +c.value),
+    date: f.once.checked ? (old?.date || dkey(viewDate)) : undefined,
   };
+  if (!v.date) delete v.date;
+  return v;
 }
 
 // ---------- SOS: 90 giây bình tĩnh ----------
@@ -365,7 +375,7 @@ function exportIcs() {
   };
   let count = 0;
   for (const i of p.items) {
-    if (!i.days.length || (onlyRemind && !i.remind)) continue;
+    if (i.date || !i.days.length || (onlyRemind && !i.remind)) continue;
     const end = toMin(i.end) > toMin(i.start) ? i.end : i.start;
     ev(i.id + '-' + current, `${CATS[i.cat]?.icon || ''} ${i.title}`, i.note, i.days, i.start, end, i.remind); count++;
   }
@@ -424,6 +434,12 @@ document.addEventListener('click', e => {
     case 'sosBtn': return openSos();
     case 'sosClose': clearInterval(openSos._t); return $('#sosDlg').close();
     case 'cancelBtn': return $('#editor').close();
+    case 'skipBtn': {
+      const it = prof().items.find(i => i.id === editing), k = dkey(viewDate);
+      it.skip = [...new Set([...(it.skip || []).filter(d => d >= dkey(new Date())), k])];
+      save(); $('#editor').close(); renderAll();
+      return toast(`Đã bỏ "${esc(it.title)}" riêng ngày ${pad(viewDate.getDate())}/${pad(viewDate.getMonth() + 1)}. Các tuần khác giữ nguyên.`);
+    }
     case 'delBtn':
       if (confirm('Xoá việc này khỏi lịch?')) {
         prof().items = prof().items.filter(i => i.id !== editing); save(); $('#editor').close(); renderAll();
@@ -452,6 +468,7 @@ document.addEventListener('click', e => {
 
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.name === 'once') $('#daysBox').disabled = t.checked;
   if (t.id === 'leadMin') { state.settings.leadMin = Math.max(0, +t.value || 0); save(); }
   if (t.dataset.remindfor) {
     const id = t.dataset.remindfor, s = new Set(getRemindFor());
@@ -468,9 +485,9 @@ document.addEventListener('change', e => {
 
 $('#editForm').addEventListener('submit', e => {
   const v = readEditor();
-  if (!v.days.length) { e.preventDefault(); return toast('Chọn ít nhất 1 ngày'); }
+  if (!v.date && !v.days.length) { e.preventDefault(); return toast('Chọn ít nhất 1 ngày'); }
   if (toMin(v.end) < toMin(v.start)) { e.preventDefault(); return toast('Giờ kết thúc phải sau giờ bắt đầu'); }
-  if (editing) Object.assign(prof().items.find(i => i.id === editing), v);
+  if (editing) { const it = prof().items.find(i => i.id === editing); delete it.date; Object.assign(it, v); }
   else prof().items.push({ id: uid(), ...v });
   save(); renderAll();
 });

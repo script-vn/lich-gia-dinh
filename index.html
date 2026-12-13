@@ -70,6 +70,7 @@
         <label>Bắt đầu<input name="start" type="time" required></label>
         <label>Kết thúc<input name="end" type="time" required></label>
       </div>
+      <label class="check"><input type="checkbox" name="once"> <span id="onceLabel">Chỉ cho ngày này</span></label>
       <fieldset class="days" id="daysBox"><legend>Lặp lại vào</legend></fieldset>
       <label>Nhóm<select name="cat" id="catSelect"></select></label>
       <label>Ghi chú<textarea name="note" rows="3"></textarea></label>
@@ -77,6 +78,7 @@
       <div class="actions">
         <button type="button" id="delBtn" class="danger">Xoá</button>
         <button type="button" id="dupBtn">Nhân bản</button>
+        <button type="button" id="skipBtn">Bỏ qua ngày này</button>
         <span class="spacer"></span>
         <button type="button" id="cancelBtn">Huỷ</button>
         <button type="submit" class="primary">Lưu</button>
