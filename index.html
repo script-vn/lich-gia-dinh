@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lịch Gia Đình</title>
+  <meta name="theme-color" content="#0f766e">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="profiles" id="profiles"></div>
+    <div class="datenav">
+      <button id="prevDay" aria-label="Ngày trước">‹</button>
+      <button id="todayBtn" class="date-label"></button>
+      <button id="nextDay" aria-label="Ngày sau">›</button>
+      <span id="syncDot" class="syncdot" hidden></span>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-today" class="view active">
+      <div id="nowCard" class="card now"></div>
+      <div id="eventsCard" class="card evcard" hidden></div>
+      <div class="row2">
+        <div id="progressCard" class="card"></div>
+        <div id="waterCard" class="card"></div>
+      </div>
+      <div id="calmCard" class="card calm"></div>
+      <div id="timeline" class="timeline"></div>
+    </section>
+
+    <section id="view-week" class="view">
+      <p class="hint">Bấm vào một việc để sửa. Kéo ngang để xem đủ 7 ngày.</p>
+      <div id="weekGrid" class="week"></div>
+    </section>
+
+    <section id="view-events" class="view">
+      <div id="eventsView"></div>
+    </section>
+
+    <section id="view-tips" class="view">
+      <div id="tips"></div>
+    </section>
+
+    <section id="view-settings" class="view">
+      <div id="settings"></div>
+    </section>
+  </main>
+
+  <button id="fab" class="fab" aria-label="Thêm việc">＋</button>
+
+  <nav class="tabs">
+    <button data-view="today" class="active"><span>📅</span>Hôm nay</button>
+    <button data-view="week"><span>🗓️</span>Cả tuần</button>
+    <button data-view="events"><span>🎉</span>Kỷ niệm</button>
+    <button data-view="tips"><span>💡</span>Mẹo</button>
+    <button data-view="settings"><span>⚙️</span>Cài đặt</button>
+  </nav>
+
+  <dialog id="editor">
+    <form method="dialog" id="editForm">
+      <h3 id="editTitle">Sửa việc</h3>
+      <label>Tên việc<input name="title" required></label>
+      <div class="two">
+        <label>Bắt đầu<input name="start" type="time" required></label>
+        <label>Kết thúc<input name="end" type="time" required></label>
+      </div>
+      <fieldset class="days" id="daysBox"><legend>Lặp lại vào</legend></fieldset>
+      <label>Nhóm<select name="cat" id="catSelect"></select></label>
+      <label>Ghi chú<textarea name="note" rows="3"></textarea></label>
+      <label class="check"><input type="checkbox" name="remind"> Nhắc trước khi bắt đầu</label>
+      <div class="actions">
+        <button type="button" id="delBtn" class="danger">Xoá</button>
+        <button type="button" id="dupBtn">Nhân bản</button>
+        <span class="spacer"></span>
+        <button type="button" id="cancelBtn">Huỷ</button>
+        <button type="submit" class="primary">Lưu</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="evEditor">
+    <form method="dialog" id="evForm">
+      <h3 id="evHeading">Ngày đặc biệt</h3>
+      <label>Tên<input name="title" required placeholder="VD: Sinh nhật mẹ vợ"></label>
+      <div class="two">
+        <label>Loại<select name="type" id="evType"></select></label>
+        <label>Của ai (tuỳ chọn)<input name="person" placeholder="Vợ, Bé, Bà ngoại…"></label>
+      </div>
+      <label>Lịch
+        <select name="cal">
+          <option value="solar">☀️ Dương lịch</option>
+          <option value="lunar">🌙 Âm lịch</option>
+        </select>
+      </label>
+      <div class="three">
+        <label>Ngày<input name="day" type="number" min="1" max="31" inputmode="numeric"></label>
+        <label>Tháng<input name="month" type="number" min="1" max="12" inputmode="numeric"></label>
+        <label>Năm gốc<input name="year" type="number" min="1900" max="2100" inputmode="numeric" placeholder="tuỳ chọn"></label>
+      </div>
+      <p class="hint" id="evPreview"></p>
+      <label>Nhắc trước (ngày)<input name="remindBefore" type="number" min="0" max="60"></label>
+      <label>Ý tưởng quan tâm / quà / ghi chú<textarea name="note" rows="3"></textarea></label>
+      <div class="actions">
+        <button type="button" id="evDel" class="danger">Xoá</button>
+        <span class="spacer"></span>
+        <button type="button" id="evCancel">Huỷ</button>
+        <button type="submit" class="primary">Lưu</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="sosDlg" class="sos">
+    <div class="breath" id="breathCircle"></div>
+    <div class="sos-step" id="sosStep">Dừng lại. Chưa nói gì cả.</div>
+    <div class="sos-timer" id="sosTimer">90</div>
+    <ol class="sos-list">
+      <li>Im lặng – không trả lời ngay.</li>
+      <li>Nói: <i>"Bố cần ra ngoài 2 phút cho bình tĩnh."</i></li>
+      <li>Hít vào 4 giây · thở ra chậm 6 giây.</li>
+      <li>Quay lại, nói nhỏ và chậm: <i>"Bố thấy… / Bố cần con…"</i></li>
+    </ol>
+    <button id="sosClose" class="primary">Mình đã bình tĩnh</button>
+  </dialog>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="lunar.js"></script>
+  <script src="tips.js"></script>
+  <script src="events.js"></script>
+  <script src="sync.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
