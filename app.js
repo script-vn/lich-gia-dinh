@@ -63,7 +63,7 @@ function renderHeader() {
     `<button data-pid="${id}" class="${id === current ? 'active' : ''}">${esc(p.emoji)} ${esc(p.name)}</button>`).join('');
   const d = viewDate;
   const l = Lunar.toLunar(d.getDate(), d.getMonth() + 1, d.getFullYear());
-  $('#todayBtn').textContent = `${DAY_FULL[d.getDay()]}, ${pad(d.getDate())}/${pad(d.getMonth() + 1)} · ${l.day}/${l.month} ÂL` + (isToday(d) ? ' · Hôm nay' : '');
+  $('#todayBtn').textContent = `${DAY_FULL[d.getDay()]}, ${pad(d.getDate())}/${pad(d.getMonth() + 1)} · ${l.day}/${l.month} ÂL` + (vegInfo(d) ? ' 🥗' : '') + (isToday(d) ? ' · Hôm nay' : '');
 }
 
 // ---------- Render: today ----------
@@ -92,6 +92,7 @@ function renderToday() {
     nowCard.hidden = true;
   }
   renderEventsCard();
+  renderVegCard();
 
   // Progress
   const checkable = items.filter(i => i.cat !== 'nghi' || true);
@@ -183,7 +184,7 @@ function renderSettings() {
   const p = prof();
   const s = state.settings;
   const perm = 'Notification' in window ? Notification.permission : 'unsupported';
-  $('#settings').innerHTML = Sync.settingsHtml() + `
+  $('#settings').innerHTML = Sync.settingsHtml() + vegSettingsHtml() + `
   <div class="card">
     <h3>🔔 Nhắc việc</h3>
     <p>Trạng thái thông báo: <b>${{ granted: 'Đã bật', denied: 'Bị chặn (mở lại trong cài đặt trình duyệt)', default: 'Chưa bật', unsupported: 'Trình duyệt không hỗ trợ' }[perm]}</b></p>
@@ -346,6 +347,7 @@ function checkReminders() {
     }
   }
   checkEventReminders(fired);
+  checkVegReminders();
   sessionStorage.setItem('fired', JSON.stringify([...fired].filter(x => x.startsWith(k))));
 }
 

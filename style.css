@@ -224,3 +224,7 @@ h4.month { margin: 16px 4px 6px; color: var(--brand); font-size: 14px; text-tran
 .syncdot { align-self: center; font-size: 15px; min-width: 22px; text-align: center; }
 .once { color: #b45309; font-weight: 600; }
 fieldset.days:disabled { opacity: .4; }
+.veg { border-left: 5px solid #65a30d; background: linear-gradient(90deg, #ecfccb, var(--card)); }
+@media (prefers-color-scheme: dark) { .veg { background: linear-gradient(90deg, #1a2e05, var(--card)); } }
+.veg-big { font-size: 18px; font-weight: 800; color: #3f6212; }
+@media (prefers-color-scheme: dark) { .veg-big { color: #bef264; } }

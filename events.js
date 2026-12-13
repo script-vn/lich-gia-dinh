@@ -263,6 +263,20 @@ function exportEventsIcs() {
       }
     }
   }
+  // Ngày ăn chay 12 tháng tới: báo 20:00 tối hôm trước + 05:30 sáng hôm đó
+  if (vegCfg().on) {
+    const d = startOfDay(new Date());
+    for (let k = 0; k < 366; k++, d.setDate(d.getDate() + 1)) {
+      const vi = vegInfo(d); if (!vi) continue;
+      const e = new Date(d); e.setDate(e.getDate() + 1);
+      const title = `🥗 Ăn chay · ${vi.name}/${vi.l.month} ÂL`;
+      lines.push('BEGIN:VEVENT', `UID:veg-${ymd(d)}@lichgiadinh`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${ymd(d)}`, `DTEND;VALUE=DATE:${ymd(e)}`,
+        `SUMMARY:${icsEsc(title)}`, 'TRANSP:TRANSPARENT',
+        'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc('Ngày mai ăn chay')}`, 'TRIGGER:-PT4H', 'END:VALARM',
+        'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc('Hôm nay ăn chay')}`, 'TRIGGER:PT5H30M', 'END:VALARM', 'END:VEVENT');
+      count++;
+    }
+  }
   lines.push('END:VCALENDAR');
   download('ngay-dac-biet.ics', lines.join('\r\n'), 'text/calendar');
   toast(`Đã tạo ${count} sự kiện.`);
@@ -290,4 +304,87 @@ document.addEventListener('submit', e => {
   if (evEditing) Object.assign(state.events.find(x => x.id === evEditing), v);
   else state.events.push({ id: 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), ...v });
   save(); renderAll();
+});
+
+// ===== Ngày ăn chay theo âm lịch =====
+// settings.veg = { on, days: [1, 8, 14, 15, 23, 30], eve: '20:00', morn: '05:30' }
+// 30 = ngày cuối tháng âm (tháng thiếu thì là ngày 29).
+const VEG_DEFAULT = { on: false, days: [1, 8, 14, 15, 23, 30], eve: '20:00', morn: '05:30' };
+const vegCfg = () => ({ ...VEG_DEFAULT, ...(state.settings.veg || {}) });
+
+function vegInfo(date) {
+  const v = vegCfg();
+  if (!v.on) return null;
+  const l = Lunar.toLunar(date.getDate(), date.getMonth() + 1, date.getFullYear());
+  const t = new Date(date); t.setDate(t.getDate() + 1);
+  const isLast = Lunar.toLunar(t.getDate(), t.getMonth() + 1, t.getFullYear()).day === 1;
+  if (!(v.days.includes(l.day) || (isLast && v.days.includes(30)))) return null;
+  const name = l.day === 1 ? 'Mùng 1' : l.day === 15 ? 'Rằm' : isLast ? `${l.day} (cuối tháng)` : `${l.day}`;
+  return { l, name, text: `${name} tháng ${l.month}${l.leap ? ' nhuận' : ''} âm lịch` };
+}
+function nextVegDays(n = 6, from = new Date()) {
+  const out = [], d = startOfDay(from);
+  for (let k = 0; k < 120 && out.length < n; k++) {
+    const vi = vegInfo(d);
+    if (vi) out.push({ date: new Date(d), ...vi });
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+}
+function renderVegCard() {
+  const card = $('#vegCard');
+  const today = vegInfo(viewDate);
+  const tmr = new Date(viewDate); tmr.setDate(tmr.getDate() + 1);
+  const tomorrow = vegInfo(tmr);
+  if (!today && !tomorrow) { card.hidden = true; return; }
+  card.hidden = false;
+  card.innerHTML = today
+    ? `<div class="veg-big">🥗 ${isToday(viewDate) ? 'Hôm nay' : 'Ngày này'} ăn chay</div>
+       <div class="sub">${today.text} · Bữa sáng, trưa, tối đều nấu món chay.</div>
+       ${tomorrow ? '<div class="sub"><b>Ngày mai cũng ăn chay.</b></div>' : ''}`
+    : `<div class="veg-big">🌙 Ngày mai ăn chay</div>
+       <div class="sub">${tomorrow.text} · Tối nay chuẩn bị sẵn đồ chay cho bữa sáng (đậu hũ, nấm, rau củ…).</div>`;
+}
+
+// Báo khi mở app: tối hôm trước (sau giờ "eve") và sáng hôm đó (sau giờ "morn"). Mỗi lần chỉ báo 1 lần trên máy.
+function checkVegReminders() {
+  const v = vegCfg();
+  if (!v.on) return;
+  const now = new Date(), k = dkey(now), nm = now.getHours() * 60 + now.getMinutes();
+  const toM = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const done = JSON.parse(localStorage.getItem('dailytask.vegFired') || '[]');
+  const fire = (key, title, body) => {
+    if (done.includes(key)) return;
+    done.push(key); localStorage.setItem('dailytask.vegFired', JSON.stringify(done.slice(-20)));
+    notify(title, body, key);
+  };
+  const today = vegInfo(now);
+  if (today && nm >= toM(v.morn) && nm < 14 * 60) fire(`${k}|veg-morn`, '🥗 Hôm nay ăn chay', `${today.text}. Nhớ nấu món chay cho cả nhà.`);
+  const t = new Date(now); t.setDate(t.getDate() + 1);
+  const tmr = vegInfo(t);
+  if (tmr && nm >= toM(v.eve)) fire(`${k}|veg-eve`, '🌙 Ngày mai ăn chay', `${tmr.text}. Chuẩn bị sẵn đồ chay cho bữa sáng.`);
+}
+
+function vegSettingsHtml() {
+  const v = vegCfg();
+  const next = nextVegDays(6);
+  return `<div class="card">
+    <h3>🥗 Ngày ăn chay (âm lịch)</h3>
+    <label class="check"><input type="checkbox" id="vegOn" ${v.on ? 'checked' : ''}> Bật nhắc ngày ăn chay</label>
+    <label>Các ngày âm lịch (30 = ngày cuối tháng, tháng thiếu tự lấy 29)<input id="vegDays" value="${v.days.join(', ')}"></label>
+    <div class="two">
+      <label>Báo tối hôm trước lúc<input id="vegEve" type="time" value="${v.eve}"></label>
+      <label>Báo sáng hôm đó lúc<input id="vegMorn" type="time" value="${v.morn}"></label>
+    </div>
+    <button id="saveVeg" class="primary">Lưu</button>
+    ${v.on && next.length ? `<p class="hint">Sắp tới: ${next.map(x => `<b>${pad(x.date.getDate())}/${pad(x.date.getMonth() + 1)}</b> (${x.name})`).join(' · ')}</p>` : ''}
+    <p class="hint">Lục trai: 1, 8, 14, 15, 23, 30 · Thập trai: 1, 8, 14, 15, 18, 23, 24, 28, 29, 30. Muốn nhắc chắc chắn: tab Kỷ niệm → Tải file .ics (đã kèm ngày chay 12 tháng tới).</p>
+  </div>`;
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('#saveVeg')) return;
+  const days = [...new Set($('#vegDays').value.split(/[,\s]+/).map(Number).filter(n => n >= 1 && n <= 30))].sort((a, b) => a - b);
+  if (!days.length) return toast('Nhập ít nhất 1 ngày');
+  state.settings.veg = { on: $('#vegOn').checked, days, eve: $('#vegEve').value || '20:00', morn: $('#vegMorn').value || '05:30' };
+  save(); renderAll(); toast('Đã lưu ngày ăn chay');
 });
